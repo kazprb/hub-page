@@ -555,6 +555,346 @@
       }
 
       /* ══════════════════════════════════════
+         Comp-taikyu Preview — grid of stamps filling in
+         ══════════════════════════════════════ */
+      .comp-preview {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+        background: #181c25;
+      }
+      .comp-preview .comp-counter {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        font-family: system-ui, sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        color: rgba(26, 26, 46, 0.55);
+        background: rgba(255, 255, 255, 0.78);
+        padding: 3px 9px;
+        border-radius: 999px;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        letter-spacing: 0.02em;
+        z-index: 2;
+      }
+      .comp-preview .comp-counter .comp-num {
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        display: inline-block;
+        min-width: 1.6em;
+        text-align: right;
+      }
+      .comp-preview .comp-grid {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 8px;
+        padding: 34px 12px 12px;
+        box-sizing: border-box;
+      }
+      .comp-preview .comp-cell {
+        position: relative;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        overflow: hidden;
+        transition: box-shadow 0.35s ease, transform 0.35s ease;
+      }
+      .comp-preview .comp-emoji {
+        font-size: 22px;
+        line-height: 1;
+      }
+      .comp-preview .comp-label {
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: rgba(26, 26, 46, 0.6);
+      }
+      /* ✓ stamp badge — appears on completion, illustration stays visible */
+      .comp-preview .comp-cell::after {
+        content: "✓";
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform: scale(0.3);
+        transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .comp-preview .comp-cell.done {
+        box-shadow: inset 0 0 0 2px var(--accent);
+        transform: translateY(-1px);
+      }
+      .comp-preview .comp-cell.done::after {
+        opacity: 1;
+        transform: scale(1);
+      }
+      /* Completion celebration — confetti + banner on full comp */
+      .comp-preview .comp-celebrate {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+      }
+      .comp-preview .comp-celebrate.show {
+        opacity: 1;
+      }
+      .comp-preview .comp-banner {
+        font-size: 15px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        color: #fff;
+        background: linear-gradient(135deg, #f472b6 0%, #fbbf24 100%);
+        padding: 6px 15px;
+        border-radius: 999px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        transform: scale(0.3);
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .comp-preview .comp-celebrate.show .comp-banner {
+        transform: scale(1);
+      }
+      /* Party-popper burst: many fine bits launch from bottom-center, fan out, then fall.
+         Each bit's trajectory/size/color is set + animated in JS (Web Animations API). */
+      .comp-preview .comp-confetti {
+        position: absolute;
+        left: 50%;
+        bottom: 7%;
+        width: 5px;
+        height: 5px;
+        opacity: 0;
+        transform-origin: center;
+        will-change: transform, opacity;
+      }
+
+      /* ══════════════════════════════════════
+         Live Sugoroku Preview — dice roll, piece hops along a serpentine board
+         ══════════════════════════════════════ */
+      .sugo-preview {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+        /* Colors follow the real tool's "ゆめかわミルキー" preset (p-milky + dots) */
+        --sugo-accent: #ff5fa2;
+        --sugo-ink: #5b4a6b;
+        background-color: #fff0f6;
+        background-image:
+          radial-gradient(rgba(255, 159, 202, 0.4) 1.6px, transparent 2px),
+          radial-gradient(rgba(192, 154, 240, 0.35) 1.6px, transparent 2px);
+        background-size: 22px 22px;
+        background-position: 0 0, 11px 11px;
+      }
+      /* 3D dice — tumbles in the center, same build as the real tool */
+      .sugo-preview .sugo-dice-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        background: radial-gradient(closest-side, rgba(20, 10, 40, 0.38), transparent);
+      }
+      .sugo-preview .sugo-dice-layer.on {
+        opacity: 1;
+      }
+      .sugo-preview .sugo-die {
+        width: 25%;
+        max-width: 62px;
+        aspect-ratio: 1;
+        perspective: 320px;
+        filter: drop-shadow(0 8px 7px rgba(0, 0, 0, 0.35));
+        container-type: inline-size;
+      }
+      .sugo-preview .sugo-die.tumble { animation: sugoDieBounce 0.95s cubic-bezier(0.3, 0, 0.4, 1); }
+      .sugo-preview .sugo-die.landed { animation: sugoDieLand 0.3s ease; }
+      @keyframes sugoDieBounce {
+        0%   { transform: translateY(-120%) scale(0.7); }
+        45%  { transform: translateY(0) scale(1.05); }
+        62%  { transform: translateY(-22%); }
+        80%  { transform: translateY(0); }
+        90%  { transform: translateY(-6%); }
+        100% { transform: translateY(0); }
+      }
+      @keyframes sugoDieLand { 50% { transform: scale(1.14); } }
+      .sugo-preview .sugo-cube {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+      }
+      .sugo-preview .sugo-face {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        padding: 13%;
+        gap: 4%;
+        box-sizing: border-box;
+        background: linear-gradient(145deg, #ffffff, #ece7f5);
+        border: 1.5px solid #cfc7e2;
+        border-radius: 16%;
+        backface-visibility: hidden;
+      }
+      .sugo-preview .sugo-face i { border-radius: 50%; }
+      .sugo-preview .sugo-face .pip { background: #2b2540; }
+      .sugo-preview .sugo-face.f1 .pip { background: #e23d5b; transform: scale(1.45); }
+      .sugo-preview .sugo-face.f1 { transform: translateZ(50cqw); }
+      .sugo-preview .sugo-face.f6 { transform: rotateY(180deg) translateZ(50cqw); }
+      .sugo-preview .sugo-face.f3 { transform: rotateY(90deg) translateZ(50cqw); }
+      .sugo-preview .sugo-face.f4 { transform: rotateY(-90deg) translateZ(50cqw); }
+      .sugo-preview .sugo-face.f5 { transform: rotateX(90deg) translateZ(50cqw); }
+      .sugo-preview .sugo-face.f2 { transform: rotateX(-90deg) translateZ(50cqw); }
+      .sugo-preview .sugo-board {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 8px;
+        padding: 12px;
+        box-sizing: border-box;
+      }
+      /* Dotted path through the cell centers: top row → right turn → bottom row */
+      .sugo-preview .sugo-path {
+        position: absolute;
+        left: calc(12.5% + 6px);
+        right: calc(12.5% + 6px);
+        top: calc(25% + 4px);
+        bottom: calc(25% + 4px);
+        border: 4px dotted #ff9fca;
+        border-left: none;
+        border-radius: 0 14px 14px 0;
+        margin: -2px -2px -2px 0;
+      }
+      /* Serpentine: top row runs left→right, bottom row runs right→left */
+      .sugo-preview .sugo-cell:nth-child(6) { grid-area: 2 / 4; }
+      .sugo-preview .sugo-cell:nth-child(7) { grid-area: 2 / 3; }
+      .sugo-preview .sugo-cell:nth-child(8) { grid-area: 2 / 2; }
+      .sugo-preview .sugo-cell:nth-child(9) { grid-area: 2 / 1; }
+      .sugo-preview .sugo-cell {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-width: 0;
+        min-height: 0;
+        container-type: size;
+      }
+      /* Round squares with a type-colored rim, like the tool's circle shape */
+      .sugo-preview .sugo-masu {
+        --tc: #ffb6d5;
+        width: min(100cqw, 100cqh);
+        aspect-ratio: 1;
+        box-sizing: border-box;
+        border-radius: 50%;
+        background: #fff;
+        border: 7cqmin solid var(--tc);
+        box-shadow: 0 6cqmin 0 color-mix(in srgb, var(--tc) 45%, transparent);
+        display: grid;
+        place-items: center;
+        font-size: 18cqmin;
+        font-weight: 800;
+        line-height: 1.15;
+        white-space: nowrap;
+        color: var(--sugo-ink);
+        transition: box-shadow 0.3s ease;
+      }
+      .sugo-preview .sugo-masu.move  { --tc: #7dbcf7; }
+      .sugo-preview .sugo-masu.batsu { --tc: #ffa868; }
+      .sugo-preview .sugo-masu.voice { --tc: #c09af0; }
+      .sugo-preview .sugo-masu.big {
+        background: var(--sugo-accent);
+        border-color: #fff;
+        color: #fff;
+        font-size: 21cqmin;
+        font-weight: 900;
+        letter-spacing: 0.02em;
+        box-shadow:
+          0 0 0 5cqmin color-mix(in srgb, var(--sugo-accent) 60%, #fff),
+          0 8cqmin 0 5cqmin color-mix(in srgb, var(--sugo-accent) 35%, transparent);
+      }
+      .sugo-preview .sugo-masu.here {
+        box-shadow: 0 0 0 4cqmin #fff, 0 0 0 10cqmin var(--sugo-accent);
+      }
+      /* Piece (the tool's default cat): positioned in JS at the current cell's top-right */
+      .sugo-preview .sugo-piece {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 24px;
+        height: 24px;
+        transition: transform 0.2s ease;
+        filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+        z-index: 1;
+      }
+      .sugo-preview .sugo-koma {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .sugo-preview .sugo-koma.hop { animation: sugoKomaHop 0.22s ease; }
+      @keyframes sugoKomaHop { 50% { transform: translateY(-9px); } }
+      .sugo-preview .sugo-goal {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+      }
+      .sugo-preview .sugo-goal.show {
+        opacity: 1;
+      }
+      .sugo-preview .sugo-banner {
+        font-size: 15px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        color: #fff;
+        background: linear-gradient(135deg, #f472b6 0%, #fbbf24 100%);
+        padding: 6px 15px;
+        border-radius: 999px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        transform: scale(0.3);
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .sugo-preview .sugo-goal.show .sugo-banner {
+        transform: scale(1);
+      }
+
+      /* ══════════════════════════════════════
          Coming Soon — placeholder card
          ══════════════════════════════════════ */
       .tool-card-placeholder {
@@ -653,7 +993,8 @@
         .panel-preview .pp-cell::after {
           font-size: 9px;
         }
-        .pref47-preview .p47-counter {
+        .pref47-preview .p47-counter,
+        .comp-preview .comp-counter {
           font-size: 12px;
           padding: 2px 8px;
         }
@@ -674,6 +1015,16 @@
         .panel-preview .pp-cell::before,
         .panel-preview .pp-cell::after { transition: none; }
         .pref47-preview svg path { transition: none; }
+        .comp-preview .comp-cell,
+        .comp-preview .comp-cell::after { transition: none; }
+        .comp-preview .comp-confetti { animation: none; opacity: 0; }
+        .comp-preview .comp-banner { transition: none; transform: none; }
+        .sugo-preview .sugo-die.tumble,
+        .sugo-preview .sugo-die.landed,
+        .sugo-preview .sugo-koma.hop { animation: none; }
+        .sugo-preview .sugo-piece,
+        .sugo-preview .sugo-masu { transition: none; }
+        .sugo-preview .sugo-banner { transition: none; transform: none; }
         .coming-soon-preview .cs-dot { animation: none; opacity: 0.6; }
       }
 
@@ -713,8 +1064,8 @@
       <p data-ja="配信をもっと盛り上げる、実用ツールをまとめました。"
          data-en="A collection of practical tools to make your live streams more exciting.">配信をもっと盛り上げる、実用ツールをまとめました。</p>
       <p class="sub"
-         data-ja="IRIAMなどの配信活動におすすめ"
-         data-en="Great for IRIAM and other live streaming platforms">IRIAMなどの配信活動におすすめ</p>
+         data-ja="YouTube等のライブ配信に！IRIAMでもみんなで盛り上がる！"
+         data-en="Great for YouTube &amp; other live streams — and fun for everyone on IRIAM too!">YouTube等のライブ配信に！IRIAMでもみんなで盛り上がる！</p>
     </div>
 
     <div class="tools">
@@ -811,6 +1162,78 @@
           <li data-ja="4段階の目標達成で色分け" data-en="Color-coded 4-tier goals">4段階の目標達成で色分け</li>
         </ul>
         <div class="cta" data-ja="47県耐久を始める →" data-en="Start a 47-prefecture run →">47県耐久を始める →</div>
+      </a>
+
+      <a class="tool-card" href="https://taikyu.hydeylab.com/">
+        <div class="tool-preview-wrap">
+          <div class="comp-preview" aria-hidden="true">
+            <div class="comp-counter"><span class="comp-num">0</span> <span class="comp-total">/ 6</span></div>
+            <div class="comp-grid">
+              <div class="comp-cell"><span class="comp-emoji">♈</span><span class="comp-label" data-ja="おひつじ座" data-en="Aries">おひつじ座</span></div>
+              <div class="comp-cell"><span class="comp-emoji">♉</span><span class="comp-label" data-ja="おうし座" data-en="Taurus">おうし座</span></div>
+              <div class="comp-cell"><span class="comp-emoji">♊</span><span class="comp-label" data-ja="ふたご座" data-en="Gemini">ふたご座</span></div>
+              <div class="comp-cell"><span class="comp-emoji">♋</span><span class="comp-label" data-ja="かに座" data-en="Cancer">かに座</span></div>
+              <div class="comp-cell"><span class="comp-emoji">♌</span><span class="comp-label" data-ja="しし座" data-en="Leo">しし座</span></div>
+              <div class="comp-cell"><span class="comp-emoji">♍</span><span class="comp-label" data-ja="おとめ座" data-en="Virgo">おとめ座</span></div>
+            </div>
+            <div class="comp-celebrate">
+              <span class="comp-banner" data-ja="🎉 コンプリート！" data-en="🎉 COMPLETE!">🎉 コンプリート！</span>
+            </div>
+          </div>
+        </div>
+        <h2 data-ja="コンプ耐久メーカー" data-en="Complete-Run Maker">コンプ耐久メーカー</h2>
+        <p class="desc"
+           data-ja="好きなお題で「コンプリート耐久」配信を盛り上げる進行オーバーレイ。12星座・16タイプ性格診断・血液型・誕生月などのプリセットから即スタート、カスタムお題もOK。"
+           data-en="A progress overlay that powers up your 'complete-run' streams on any theme. Start instantly from presets — zodiac signs, 16-type personality, blood types, birth months — or your own custom topics.">好きなお題で「コンプリート耐久」配信を盛り上げる進行オーバーレイ。12星座・16タイプ性格診断・血液型・誕生月などのプリセットから即スタート、カスタムお題もOK。</p>
+        <ul class="benefits">
+          <li data-ja="12星座・16タイプ性格診断などプリセット完備" data-en="Presets ready to go (zodiac, 16-type personality & more)">12星座・16タイプ性格診断などプリセット完備</li>
+          <li data-ja="3つの耐久タイプ（コンプ・質問・個数）" data-en="Three run types (complete / Q&A / count)">3つの耐久タイプ（コンプ・質問・個数）</li>
+          <li data-ja="URL共有でリアルタイム同期／OBS透過対応" data-en="Real-time URL sync / OBS transparent overlay">URL共有でリアルタイム同期／OBS透過対応</li>
+          <li data-ja="コンプリートで達成演出（紙吹雪・ファンファーレ）" data-en="Completion effects (confetti & fanfare)">コンプリートで達成演出（紙吹雪・ファンファーレ）</li>
+        </ul>
+        <div class="cta" data-ja="コンプ耐久を始める →" data-en="Start a complete-run →">コンプ耐久を始める →</div>
+      </a>
+
+      <a class="tool-card" href="https://sugoroku.hydeylab.com/">
+        <div class="tool-preview-wrap">
+          <div class="sugo-preview" aria-hidden="true">
+            <div class="sugo-board">
+              <div class="sugo-path"></div>
+              <div class="sugo-cell"><div class="sugo-masu big">START</div></div>
+              <div class="sugo-cell"><div class="sugo-masu voice" data-ja="一曲歌う" data-en="Sing">一曲歌う</div></div>
+              <div class="sugo-cell"><div class="sugo-masu move" data-ja="1回休み" data-en="Rest">1回休み</div></div>
+              <div class="sugo-cell"><div class="sugo-masu" data-ja="モノマネ" data-en="Mimic">モノマネ</div></div>
+              <div class="sugo-cell"><div class="sugo-masu batsu" data-ja="罰ゲーム" data-en="Penalty">罰ゲーム</div></div>
+              <div class="sugo-cell"><div class="sugo-masu voice" data-ja="早口言葉" data-en="Twister">早口言葉</div></div>
+              <div class="sugo-cell"><div class="sugo-masu" data-ja="ほめる" data-en="Praise">ほめる</div></div>
+              <div class="sugo-cell"><div class="sugo-masu big">GOAL</div></div>
+              <div class="sugo-piece">
+                <svg class="sugo-koma" viewBox="0 0 100 100">
+                  <path d="M18 34 L26 8 L44 26 Z M82 34 L74 8 L56 26 Z" fill="var(--sugo-accent)"/>
+                  <ellipse cx="50" cy="54" rx="38" ry="34" fill="#fff" stroke="var(--sugo-accent)" stroke-width="3"/>
+                  <ellipse cx="36" cy="52" rx="4.5" ry="6.5" fill="#3a2a3f"/><ellipse cx="64" cy="52" rx="4.5" ry="6.5" fill="#3a2a3f"/>
+                  <circle cx="37.5" cy="49.5" r="1.8" fill="#fff"/><circle cx="65.5" cy="49.5" r="1.8" fill="#fff"/>
+                  <path d="M44 64 Q50 70 56 64" stroke="#3a2a3f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="sugo-dice-layer"></div>
+            <div class="sugo-goal">
+              <span class="sugo-banner" data-ja="🎉 ゴール！" data-en="🎉 GOAL!">🎉 ゴール！</span>
+            </div>
+          </div>
+        </div>
+        <h2 data-ja="ライブすごろく" data-en="Live Sugoroku">ライブすごろく</h2>
+        <p class="desc"
+           data-ja="マスを1行ずつ書くだけで、配信すごろくの盤面が完成。サイコロを振るとコマが進み、視聴者URLでリスナーも同じ盤面をリアルタイムで見られる。"
+           data-en="Write one square per line and your stream's sugoroku board game is ready. Roll the dice to move the piece, and listeners follow the same board in real time via a viewer URL.">マスを1行ずつ書くだけで、配信すごろくの盤面が完成。サイコロを振るとコマが進み、視聴者URLでリスナーも同じ盤面をリアルタイムで見られる。</p>
+        <ul class="benefits">
+          <li data-ja="かんたん3ステップで盤面づくり" data-en="Build a board in 3 easy steps">かんたん3ステップで盤面づくり</li>
+          <li data-ja="視聴者URLでリアルタイム同期" data-en="Real-time sync via viewer URL">視聴者URLでリアルタイム同期</li>
+          <li data-ja="サイコロ演出・効果音・ゴールの紙吹雪" data-en="Dice animation, sound effects & goal confetti">サイコロ演出・効果音・ゴールの紙吹雪</li>
+          <li data-ja="コマ・背景画像を差し替え、告知用画像も書き出せる" data-en="Custom piece & background images, plus exportable promo image">コマ・背景画像を差し替え、告知用画像も書き出せる</li>
+        </ul>
+        <div class="cta" data-ja="すごろくを作る →" data-en="Make a sugoroku board →">すごろくを作る →</div>
       </a>
 
       <div class="tool-card tool-card-placeholder" aria-disabled="true">
@@ -1162,6 +1585,204 @@
           }, OPEN_INTERVAL);
         }
 
+        cycle();
+      })();
+
+      // Comp-taikyu preview: stamp cells one by one in order, then reset
+      (function () {
+        const cells = Array.from(document.querySelectorAll(".comp-cell"));
+        const numEl = document.querySelector(".comp-preview .comp-num");
+        const celebrate = document.querySelector(".comp-preview .comp-celebrate");
+        if (!cells.length) return;
+
+        const STEP = 420;         // ms between each stamp
+        const PAUSE_ALL_DONE = 3000; // ms to hold on the completion celebration
+        const PAUSE_RESET = 700;  // ms to hold after reset before next cycle
+        const CONFETTI_DUR = 2600; // ms — ゆっくり吹き上がって舞い落ちる
+
+        // Party-popper confetti: a pool of fine bits, re-scattered on each burst
+        const CONFETTI_COUNT = 30;
+        const CONFETTI_COLORS = ["#f472b6", "#60a5fa", "#34d399", "#fbbf24", "#a78bfa", "#fb7185", "#38bdf8"];
+        const confetti = [];
+        if (celebrate) {
+          for (let i = 0; i < CONFETTI_COUNT; i++) {
+            const bit = document.createElement("span");
+            bit.className = "comp-confetti";
+            celebrate.insertBefore(bit, celebrate.firstChild);
+            confetti.push(bit);
+          }
+        }
+        const reduceMotion = window.matchMedia
+          && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // Fire the party-popper: each bit shoots up from bottom-center, fans out, then falls.
+        // Driven by the Web Animations API so per-particle trajectories render reliably.
+        function popConfetti() {
+          if (reduceMotion) return;
+          confetti.forEach((bit) => {
+            const tx = (Math.random() * 2 - 1) * 150;      // -150..150px 横方向
+            const peak = -(45 + Math.random() * 105);      // -45..-150px 吹き上がり
+            const fall = 135 + Math.random() * 55;         // 下へ落下
+            const rot = (Math.random() * 2 - 1) * 720;
+            const sz = 3 + Math.random() * 4;              // 3..7px 細かめ
+            const s = bit.style;
+            s.width = sz.toFixed(1) + "px";
+            s.height = (Math.random() < 0.5 ? sz : sz * 1.5).toFixed(1) + "px";
+            s.borderRadius = Math.random() < 0.5 ? "50%" : "1px";
+            s.background = CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0];
+
+            bit.getAnimations().forEach((a) => a.cancel());
+            bit.animate(
+              [
+                { transform: "translate(0, 0) rotate(0deg)", opacity: 0, offset: 0 },
+                { opacity: 1, offset: 0.05 },
+                { transform: "translate(" + (tx * 0.72).toFixed(0) + "px, " + peak.toFixed(0) + "px) rotate(" + (rot * 0.5).toFixed(0) + "deg)", opacity: 1, offset: 0.4 },
+                { opacity: 1, offset: 0.85 },
+                { transform: "translate(" + tx.toFixed(0) + "px, " + fall.toFixed(0) + "px) rotate(" + rot.toFixed(0) + "deg)", opacity: 0, offset: 1 },
+              ],
+              {
+                duration: CONFETTI_DUR,
+                delay: Math.round(Math.random() * 240),
+                easing: "cubic-bezier(0.16, 0.68, 0.4, 1)",
+                fill: "forwards",
+              }
+            );
+          });
+        }
+
+        function cycle() {
+          let step = 0;
+          if (numEl) numEl.textContent = "0";
+
+          const iv = setInterval(() => {
+            cells[step].classList.add("done");
+            step++;
+            if (numEl) numEl.textContent = String(step);
+            if (step >= cells.length) {
+              clearInterval(iv);
+              popConfetti();
+              if (celebrate) celebrate.classList.add("show"); // 全マス達成 → 演出
+              setTimeout(() => {
+                cells.forEach((c) => c.classList.remove("done"));
+                if (celebrate) celebrate.classList.remove("show");
+                if (numEl) numEl.textContent = "0";
+                setTimeout(cycle, PAUSE_RESET);
+              }, PAUSE_ALL_DONE);
+            }
+          }, STEP);
+        }
+
+        cycle();
+      })();
+
+      // Sugoroku preview: roll the dice, hop the piece square by square to the goal, then reset
+      (function () {
+        const root = document.querySelector(".sugo-preview");
+        if (!root) return;
+        const board = root.querySelector(".sugo-board");
+        const cells = Array.from(root.querySelectorAll(".sugo-masu"));
+        const piece = root.querySelector(".sugo-piece");
+        const koma = root.querySelector(".sugo-koma");
+        const layer = root.querySelector(".sugo-dice-layer");
+        const goal = root.querySelector(".sugo-goal");
+        if (!cells.length || !piece || !layer) return;
+
+        const ROLLS = [1, 3, 3];   // 歌う → 罰ゲーム → ゴール
+        const ROLL_MS = 950;       // ms the die tumbles
+        const HOLD_MS = 550;       // ms to show the rolled face
+        const STEP = 260;          // ms between each hop
+        const PAUSE_LAND = 900;    // ms to hold on the landed square
+        const PAUSE_GOAL = 2400;   // ms to hold on the goal banner
+        const PAUSE_RESET = 700;   // ms to hold after reset before next cycle
+
+        // Die faces: front=1 back=6 right=3 left=4 top=5 bottom=2 (ported from live-sugoroku play-view.js)
+        const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+        const FACE_ROT = { 1: [0, 0], 2: [90, 0], 3: [0, -90], 4: [0, 90], 5: [-90, 0], 6: [0, 180] };
+        const die = document.createElement("div");
+        die.className = "sugo-die";
+        die.innerHTML = '<div class="sugo-cube">' + [1, 2, 3, 4, 5, 6].map((n) =>
+          '<div class="sugo-face f' + n + '">' + Array.from({ length: 9 }, (_, i) =>
+            "<i" + (PIPS[n].includes(i + 1) ? ' class="pip"' : "") + "></i>").join("") + "</div>").join("") + "</div>";
+        const cube = die.firstElementChild;
+        layer.appendChild(die);
+
+        const reduceMotion = window.matchMedia
+          && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        let pos = 0;
+
+        // Cat sits inside the current square, toward its upper right (half the square's size)
+        function place() {
+          const b = board.getBoundingClientRect();
+          const r = cells[pos].getBoundingClientRect();
+          const d = r.width, size = d * 0.5;
+          piece.style.width = piece.style.height = size + "px";
+          piece.style.transform = "translate("
+            + (r.left - b.left + d * 0.7 - size / 2) + "px, "
+            + (r.top - b.top + d * 0.28 - size / 2) + "px)";
+        }
+
+        function hop() {
+          if (!koma) return;
+          koma.classList.remove("hop");
+          void koma.getBoundingClientRect();
+          koma.classList.add("hop");
+        }
+
+        function mark(on) {
+          cells.forEach((c, i) => c.classList.toggle("here", on && i === pos));
+        }
+
+        // Tumble from a random orientation, spin a few turns, then stop on face n
+        async function roll(n) {
+          const rx = FACE_ROT[n][0], ry = FACE_ROT[n][1];
+          die.classList.remove("tumble", "landed");
+          cube.style.transition = "none";
+          if (reduceMotion) {
+            cube.style.transform = "rotateX(" + rx + "deg) rotateY(" + ry + "deg)";
+            layer.classList.add("on");
+            await wait(300);
+          } else {
+            cube.style.transform = "rotateX(" + Math.random() * 360 + "deg) rotateY(" + Math.random() * 360 + "deg)";
+            layer.classList.add("on");
+            void cube.offsetWidth;
+            cube.style.transition = "transform " + ROLL_MS + "ms cubic-bezier(.2, .8, .3, 1)";
+            cube.style.transform = "rotateX(" + (rx + 720) + "deg) rotateY(" + (ry + 1080) + "deg)";
+            die.classList.add("tumble");
+            await wait(ROLL_MS);
+          }
+          die.classList.remove("tumble");
+          die.classList.add("landed");
+          await wait(HOLD_MS);
+          layer.classList.remove("on");
+        }
+
+        async function cycle() {
+          for (;;) {
+            pos = 0;
+            place();
+            await wait(PAUSE_RESET);
+            for (const n of ROLLS) {
+              await roll(n);
+              await wait(300);
+              mark(false);
+              for (let s = 0; s < n && pos < cells.length - 1; s++) {
+                pos++;
+                place();
+                hop();
+                await wait(STEP);
+              }
+              mark(true);
+              await wait(PAUSE_LAND);
+            }
+            if (goal) goal.classList.add("show");
+            await wait(PAUSE_GOAL);
+            if (goal) goal.classList.remove("show");
+            mark(false);
+          }
+        }
+
+        window.addEventListener("resize", place);
         cycle();
       })();
     </script>
