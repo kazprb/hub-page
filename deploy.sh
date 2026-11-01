@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
+# ハブページを さくらVPS（hydeylab.com/tools/）へ。2026-11 に XServer から移設
 set -euo pipefail
-
-scp -i ~/.ssh/kazprb.key -P 10022 index.html kazprb@sv2242.xserver.jp:/home/kazprb/hydeylab.com/public_html/tools/
-scp -i ~/.ssh/kazprb.key -P 10022 -r images/ kazprb@sv2242.xserver.jp:/home/kazprb/hydeylab.com/public_html/tools/
+cd "$(dirname "$0")"
+rsync -az index.html ubuntu@160.16.72.145:/var/www/hydeylab-static/tools/
+rsync -az images/ ubuntu@160.16.72.145:/var/www/hydeylab-static/tools/images/
